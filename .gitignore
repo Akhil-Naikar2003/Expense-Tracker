@@ -1,0 +1,15 @@
+# Environments
+venv/
+env/
+myenv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Database
+expenses.db
+*.sqlite3
+
+# Environment variables (if you add them later)
+.env

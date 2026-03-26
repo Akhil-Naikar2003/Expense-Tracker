@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExpenseIQ — Smart Expense Tracker</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">⬡</span>
+    <span class="logo-text">ExpenseIQ</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-view="dashboard">
+      <span class="nav-icon">◈</span><span>Dashboard</span>
+    </a>
+    <a href="#" class="nav-item" data-view="transactions">
+      <span class="nav-icon">≡</span><span>Transactions</span>
+    </a>
+    <a href="#" class="nav-item" data-view="calendar">
+      <span class="nav-icon">▦</span><span>Calendar</span>
+    </a>
+    <a href="#" class="nav-item" data-view="budgets">
+      <span class="nav-icon">◉</span><span>Budgets</span>
+    </a>
+    <a href="#" class="nav-item" data-view="analytics">
+      <span class="nav-icon">◬</span><span>Analytics</span>
+    </a>
+  </nav>
+  <div class="sidebar-month">
+    <button id="prevMonth" class="month-btn">‹</button>
+    <span id="currentMonthLabel">—</span>
+    <button id="nextMonth" class="month-btn">›</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="main">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <button class="hamburger" id="hamburger">☰</button>
+    <h1 class="page-title" id="pageTitle">Dashboard</h1>
+    <button class="btn-add" id="openAddBtn">+ Add Transaction</button>
+  </header>
+
+  <!-- ═══════════════ DASHBOARD VIEW ═══════════════ -->
+  <section class="view active" id="view-dashboard">
+    <div class="stat-grid">
+      <div class="stat-card income">
+        <div class="stat-label">Income</div>
+        <div class="stat-value" id="dash-income">₹0</div>
+        <div class="stat-sub" id="dash-income-count">0 transactions</div>
+      </div>
+      <div class="stat-card expense">
+        <div class="stat-label">Expenses</div>
+        <div class="stat-value" id="dash-expense">₹0</div>
+        <div class="stat-sub" id="dash-expense-count">0 transactions</div>
+      </div>
+      <div class="stat-card balance">
+        <div class="stat-label">Balance</div>
+        <div class="stat-value" id="dash-balance">₹0</div>
+        <div class="stat-sub" id="dash-balance-sub">This month</div>
+      </div>
+      <div class="stat-card total">
+        <div class="stat-label">Transactions</div>
+        <div class="stat-value" id="dash-count">0</div>
+        <div class="stat-sub" id="dash-count-sub">This month</div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header">
+          <span>Daily Cash Flow</span>
+          <div class="legend">
+            <span class="legend-dot income"></span>Income
+            <span class="legend-dot expense"></span>Expense
+          </div>
+        </div>
+        <canvas id="dailyChart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><span>By Category</span></div>
+        <canvas id="categoryChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <div class="recent-section">
+      <div class="section-header">
+        <span>Recent Transactions</span>
+        <a href="#" class="view-all" data-view="transactions">View All →</a>
+      </div>
+      <div id="recentList" class="txn-list"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TRANSACTIONS VIEW ═══════════════ -->
+  <section class="view" id="view-transactions">
+    <div class="filter-bar">
+      <input type="text" id="searchInput" placeholder="Search transactions…" class="search-input">
+      <select id="filterCategory" class="filter-select">
+        <option value="">All Categories</option>
+      </select>
+      <select id="filterType" class="filter-select">
+        <option value="">All Types</option>
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+      <button class="btn-clear" id="clearFilters">✕ Clear</button>
+    </div>
+    <div class="txn-stats-row">
+      <span id="txn-total-label">0 transactions</span>
+      <span id="txn-sum-label"></span>
+    </div>
+    <div id="txnList" class="txn-list"></div>
+    <div class="pagination" id="pagination"></div>
+  </section>
+
+  <!-- ═══════════════ CALENDAR VIEW ═══════════════ -->
+  <section class="view" id="view-calendar">
+    <div class="calendar-wrap">
+      <div class="cal-header">
+        <button id="calPrev" class="cal-nav">‹</button>
+        <span id="calMonthLabel" class="cal-title"></span>
+        <button id="calNext" class="cal-nav">›</button>
+      </div>
+      <div class="cal-grid-header">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div>
+        <div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div id="calGrid" class="cal-grid"></div>
+    </div>
+    <div id="calDayDetail" class="cal-day-detail hidden">
+      <div class="section-header">
+        <span id="calDayTitle">—</span>
+        <button id="closeDayDetail" class="btn-close">✕</button>
+      </div>
+      <div id="calDayList" class="txn-list"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ BUDGETS VIEW ═══════════════ -->
+  <section class="view" id="view-budgets">
+    <div class="budget-form">
+      <h3>Set Monthly Budget</h3>
+      <div class="budget-inputs">
+        <select id="budgetCategory" class="filter-select">
+          <option value="">Select Category</option>
+        </select>
+        <input type="number" id="budgetLimit" placeholder="Amount (₹)" class="search-input" min="1">
+        <button class="btn-add" id="saveBudgetBtn">Set Budget</button>
+      </div>
+    </div>
+    <div id="budgetList" class="budget-list"></div>
+  </section>
+
+  <!-- ═══════════════ ANALYTICS VIEW ═══════════════ -->
+  <section class="view" id="view-analytics">
+    <div class="alltime-stats" id="alltimeStats"></div>
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header"><span>6-Month Trend</span></div>
+        <canvas id="trendChart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><span>Income vs Expense</span></div>
+        <canvas id="ieChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="chart-card" style="margin-top:1.5rem">
+      <div class="chart-header"><span>Spending by Category (All Time)</span></div>
+      <canvas id="allCatChart" height="160"></canvas>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════ ADD / EDIT MODAL ═══════════════ -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Transaction</h2>
+      <button class="btn-close" id="closeModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="type-toggle">
+        <button class="type-btn active" data-type="expense">Expense</button>
+        <button class="type-btn" data-type="income">Income</button>
+      </div>
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="formTitle" placeholder="e.g. Lunch at Café" class="form-input">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Amount (₹) *</label>
+          <input type="number" id="formAmount" placeholder="0.00" class="form-input" min="0.01" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" id="formDate" class="form-input">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+      <div class="form-group">
+        <label>Note (optional)</label>
+        <textarea id="formNote" placeholder="Add a note…" class="form-input" rows="2"></textarea>
+      </div>
+      <div class="form-error hidden" id="formError"></div>
+      <button class="btn-submit" id="submitBtn">Save Transaction</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hidden" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const CATEGORIES = {{ categories | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
